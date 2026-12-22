@@ -1,0 +1,33 @@
+import { aero } from "./aero";
+import { coaching } from "./coaching";
+import { fit } from "./fit";
+import { geometry } from "./geometry";
+import type { CoreRequest, CoreResponse } from "./types";
+
+function invoke(
+  json: string,
+  operation: (request: CoreRequest) => CoreResponse,
+): string {
+  const parsed: unknown = JSON.parse(json);
+  if (
+    typeof parsed !== "object" ||
+    parsed === null ||
+    Array.isArray(parsed) ||
+    !("values" in parsed) ||
+    !Array.isArray(parsed.values) ||
+    !parsed.values.every(
+      (value: unknown) => typeof value === "number" && Number.isFinite(value),
+    )
+  ) {
+    throw new TypeError(
+      "Expected an object with a values array of finite numbers",
+    );
+  }
+  return JSON.stringify(operation({ values: parsed.values }));
+}
+
+export const computeAngles = (json: string): string => invoke(json, geometry);
+export const analyzeFit = (json: string): string => invoke(json, fit);
+export const generateCoachingCue = (json: string): string =>
+  invoke(json, coaching);
+export const simulateAero = (json: string): string => invoke(json, aero);
