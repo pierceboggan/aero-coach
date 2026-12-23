@@ -128,6 +128,7 @@ public struct AngleResponse: Codable, Equatable {
 }
 
 public enum CoreOperation: String {
+    case computeAngles
     case analyzeFit
     case generateCoachingCue
     case simulateAero
