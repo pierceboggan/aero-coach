@@ -1,7 +1,7 @@
 import { aero, type AeroRequest } from "./aero";
 import { coaching } from "./coaching";
 import { fit } from "./fit";
-import { geometry } from "./geometry";
+import { geometry, parseAngleRequest } from "./geometry";
 import type { CoreRequest, CoreResponse } from "./types";
 
 function invoke(
@@ -26,7 +26,8 @@ function invoke(
   return JSON.stringify(operation({ values: parsed.values }));
 }
 
-export const computeAngles = (json: string): string => invoke(json, geometry);
+export const computeAngles = (json: string): string =>
+  JSON.stringify(geometry(parseAngleRequest(JSON.parse(json))));
 export const analyzeFit = (json: string): string => invoke(json, fit);
 export const generateCoachingCue = (json: string): string =>
   invoke(json, coaching);

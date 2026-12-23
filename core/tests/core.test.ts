@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { analyzeFit, computeAngles, generateCoachingCue } from "../src/index";
+import { analyzeFit, generateCoachingCue } from "../src/index";
 
 describe.each([
-  ["geometry", computeAngles],
   ["fit", analyzeFit],
   ["coaching", generateCoachingCue],
 ] as const)("%s", (_name, operation) => {
@@ -17,6 +16,6 @@ describe.each([
 it.each(["null", "[]", "{}", '{"values":[null]}', '{"values":[1e400]}', "{"])(
   "rejects invalid input %s",
   (input) => {
-    expect(() => computeAngles(input)).toThrow();
+    expect(() => analyzeFit(input)).toThrow();
   },
 );

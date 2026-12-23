@@ -26,12 +26,29 @@ rather than direct wind-tunnel measurements.
 ## JSON API contract
 
 The `core/src/index.ts` entry exports `computeAngles`, `analyzeFit`,
-`generateCoachingCue`, and `simulateAero`. `simulateAero` is the exception to
-the placeholder contract below: it takes `{"operation": "estimateCdA",
-"position": {...}}`, `{"operation": "powerForSpeed", "speedMs": n, "ride":
-{...}}` or `{"operation": "speedForPower", "powerW": n, "ride": {...}}` and
-returns the matching result (`cda`, `powerW`, or `speedMs` and `speedKph`);
-see `core/src/aero/index.ts` for types. The other three take a JSON string containing
+`generateCoachingCue`, and `simulateAero`.
+
+`computeAngles` is implemented (see `core/src/geometry`). Its request is a JSON
+object with exactly one of `skeleton` (`{left?, right?}`, each a map of joint
+name -> `{x, y, confidence}` using image coordinates with y down; joints are
+ear, shoulder, elbow, wrist, hip, knee, ankle, heel, toe) or `frames` (an array
+of `{timestamp, skeleton}` with strictly increasing timestamps in seconds,
+smoothed per joint with a One-Euro filter). Optional fields: `side` (`left`,
+`right`, or `auto` to pick the more confident side), `minConfidence` (default
+0.3; lower-confidence joints are ignored) and `smoothing`
+(`minCutoff`, `beta`, `dCutoff`). The response is `{status: "ok", side, angles,
+series?}` where `angles` holds `knee`, `hip`, `shoulder`, `elbow`, `back` and
+`ankle` in degrees, or `null` when a required joint is missing. Knee, hip,
+shoulder, elbow and ankle are interior angles; `back` is hip-to-shoulder
+against horizontal. Invalid input throws.
+
+`simulateAero` is implemented (see `core/src/aero/index.ts` for types). It takes
+`{"operation": "estimateCdA", "position": {...}}`, `{"operation":
+"powerForSpeed", "speedMs": n, "ride": {...}}` or `{"operation":
+"speedForPower", "powerW": n, "ride": {...}}` and returns the matching result
+(`cda`, `powerW`, or `speedMs` and `speedKph`).
+
+The other two operations are still placeholders. Each takes a JSON string containing
 an object with `values`, an array of finite numbers, and returns a JSON string
 containing `status: "placeholder"` and the same `values`. Invalid input throws
 an error. These placeholder responses do not represent real analysis. Inputs
