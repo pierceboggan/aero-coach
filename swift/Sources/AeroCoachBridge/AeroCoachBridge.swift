@@ -169,6 +169,15 @@ public final class AeroCoachBridge {
         guard let json = String(data: data, encoding: .utf8) else {
             throw BridgeError.invalidResponse
         }
+        let output = try callJSON(operation, json: json)
+        guard let outputData = output.data(using: .utf8) else {
+            throw BridgeError.invalidResponse
+        }
+        return try JSONDecoder().decode(CoreResponse.self, from: outputData)
+    }
+
+    /// Calls an operation with a raw JSON request and returns the raw JSON response.
+    public func callJSON(_ operation: CoreOperation, json: String) throws -> String {
         context.exception = nil
         guard let api = context.objectForKeyedSubscript("AeroCoachCore"),
               !api.isUndefined, !api.isNull,
@@ -179,11 +188,10 @@ public final class AeroCoachBridge {
         }
         let result = function.call(withArguments: [json])
         try checkException()
-        guard let result, result.isString, let output = result.toString(),
-              let outputData = output.data(using: .utf8) else {
+        guard let result, result.isString, let output = result.toString() else {
             throw BridgeError.invalidResponse
         }
-        return try JSONDecoder().decode(Response.self, from: outputData)
+        return output
     }
 
     private func checkException() throws {
