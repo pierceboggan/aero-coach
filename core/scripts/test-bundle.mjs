@@ -6,12 +6,7 @@ const source = readFileSync("../dist/aerocoach-core.js", "utf8");
 const context = {};
 runInNewContext(source, context);
 
-for (const name of [
-  "computeAngles",
-  "analyzeFit",
-  "generateCoachingCue",
-  "simulateAero",
-]) {
+for (const name of ["computeAngles", "analyzeFit", "generateCoachingCue"]) {
   const result = context.AeroCoachCore[name]('{"values":[1,2.5]}');
   assert.deepEqual(JSON.parse(result), {
     status: "placeholder",
@@ -19,3 +14,11 @@ for (const name of [
   });
   assert.throws(() => context.AeroCoachCore[name]('{"values":[null]}'));
 }
+
+const aero = JSON.parse(
+  context.AeroCoachCore.simulateAero(
+    '{"operation":"powerForSpeed","speedMs":11,"ride":{"cda":0.32,"massKg":80}}',
+  ),
+);
+assert.ok(aero.powerW > 250 && aero.powerW < 350);
+assert.throws(() => context.AeroCoachCore.simulateAero('{"operation":"x"}'));

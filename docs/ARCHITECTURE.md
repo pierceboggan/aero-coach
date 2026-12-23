@@ -15,14 +15,23 @@ coaching. This also forms the basis for markerless bike-fit analysis.
 
 Rider position -> frontal area/CdA -> power/speed model -> setup optimizer.
 
-The aero module will estimate how position affects frontal area and drag area
-(CdA), model power and speed, and explore setup changes. These are modeled
-estimates rather than direct wind-tunnel measurements.
+The aero module (`core/src/aero`) estimates drag area (CdA) from rider position
+(`estimateCdA`: height, mass, torso angle, elbow width, head position) and
+models steady-state power and speed (`powerForSpeed`, `speedForPower`) with air
+density from temperature, altitude or pressure and humidity, wind speed and
+direction, rolling resistance, gradient and drivetrain loss. Assumptions and
+sources are documented in the module comments. These are modeled estimates
+rather than direct wind-tunnel measurements.
 
 ## JSON API contract
 
 The `core/src/index.ts` entry exports `computeAngles`, `analyzeFit`,
-`generateCoachingCue`, and `simulateAero`. Each takes a JSON string containing
+`generateCoachingCue`, and `simulateAero`. `simulateAero` is the exception to
+the placeholder contract below: it takes `{"operation": "estimateCdA",
+"position": {...}}`, `{"operation": "powerForSpeed", "speedMs": n, "ride":
+{...}}` or `{"operation": "speedForPower", "powerW": n, "ride": {...}}` and
+returns the matching result (`cda`, `powerW`, or `speedMs` and `speedKph`);
+see `core/src/aero/index.ts` for types. The other three take a JSON string containing
 an object with `values`, an array of finite numbers, and returns a JSON string
 containing `status: "placeholder"` and the same `values`. Invalid input throws
 an error. These placeholder responses do not represent real analysis. Inputs

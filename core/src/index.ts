@@ -1,4 +1,4 @@
-import { aero } from "./aero";
+import { aero, type AeroRequest } from "./aero";
 import { coaching } from "./coaching";
 import { fit } from "./fit";
 import { geometry } from "./geometry";
@@ -30,4 +30,10 @@ export const computeAngles = (json: string): string => invoke(json, geometry);
 export const analyzeFit = (json: string): string => invoke(json, fit);
 export const generateCoachingCue = (json: string): string =>
   invoke(json, coaching);
-export const simulateAero = (json: string): string => invoke(json, aero);
+export const simulateAero = (json: string): string => {
+  const parsed: unknown = JSON.parse(json);
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+    throw new TypeError("Expected an aero request object");
+  }
+  return JSON.stringify(aero(parsed as AeroRequest));
+};
