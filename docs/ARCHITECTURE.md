@@ -38,7 +38,23 @@ series?}` where `angles` holds `knee`, `hip`, `shoulder`, `elbow`, `back` and
 shoulder, elbow and ankle are interior angles; `back` is hip-to-shoulder
 against horizontal. Invalid input throws.
 
-The other three operations are still placeholders. Each takes a JSON string containing
+`analyzeFit` is implemented (see `core/src/fit`). Its request has `frames` in
+the `computeAngles` format (at least two) plus the same optional `side`,
+`minConfidence` and `smoothing`, and optional `targets`, a map of metric name
+to `{min, max}` degrees that overrides the defaults. It smooths the series,
+finds bottom dead centre (ankle lowest relative to the hip) and top dead
+centre, drops the partial first and last strokes, and measures each BDC-to-BDC
+cycle: `kneeExtensionBdc`, `kneeFlexionTdc`, `hipAngleRange`, `torsoAngle`,
+`elbowAngle` and `shoulderAngle`. The response is `{status: "ok", side,
+cycleCount, cadenceRpm, cycles, report, summary}`. `report[metric]` holds the
+median `value`, its `target` and a `status` of `low`, `in_range`, `high` or
+`unknown`; `summary.overall` is `good`, `needs_adjustment` or
+`insufficient_data`. Default targets and their sources are documented in
+`core/src/fit/targets.ts`. `npm run web:dev` serves a page in `web/` that
+renders the report from a recorded keypoint JSON file
+(`web/sample-keypoints.json`), so no camera is needed. Invalid input throws.
+
+The other two operations are still placeholders. Each takes a JSON string containing
 an object with `values`, an array of finite numbers, and returns a JSON string
 containing `status: "placeholder"` and the same `values`. Invalid input throws
 an error. These placeholder responses do not represent real analysis. Inputs

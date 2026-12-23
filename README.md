@@ -8,8 +8,9 @@ not a working coaching or simulation system.
 ## Components
 
 - `core/`: portable TypeScript engine with a geometry module (skeleton model, joint angles,
-  smoothing) and placeholder fit, coaching, and aero modules and a JSON-in/JSON-out API.
-- `web/`: a minimal Vite page calling the core.
+  smoothing), a fit module (pedal-cycle detection and Retul-style report) and placeholder
+  coaching and aero modules and a JSON-in/JSON-out API.
+- `web/`: a minimal Vite page that renders the fit report from recorded keypoint JSON.
 - `swift/`: a Swift package that loads the JavaScript bundle in JavaScriptCore
   and exposes Codable request and response types.
 
