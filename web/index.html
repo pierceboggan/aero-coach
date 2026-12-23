@@ -3,12 +3,65 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>AeroCoach</title>
+    <title>AeroCoach fit report</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 2rem;
+        max-width: 48rem;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 0.4rem 0.6rem;
+        border-bottom: 1px solid #ddd;
+      }
+      .in_range {
+        color: #1a7f37;
+      }
+      .low,
+      .high {
+        color: #b42318;
+        font-weight: 600;
+      }
+      .unknown {
+        color: #6b7280;
+      }
+    </style>
   </head>
   <body>
-    <h1>AeroCoach</h1>
-    <p>Core placeholder response:</p>
-    <pre id="result"></pre>
+    <h1>AeroCoach fit report</h1>
+    <p>
+      Loads recorded keypoint JSON (<code>{"frames": [...]}</code>, the
+      <code>computeAngles</code> frame format) and runs the fit analysis. No
+      camera needed.
+    </p>
+    <label>
+      Keypoint JSON file
+      <input id="file" type="file" accept="application/json,.json" />
+    </label>
+    <button id="sample" type="button">Load sample</button>
+    <p id="error" role="alert"></p>
+    <section id="report" hidden>
+      <h2 id="overall"></h2>
+      <p id="message"></p>
+      <p id="stats"></p>
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Value</th>
+            <th>Target</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
     <script type="module" src="/main.ts"></script>
   </body>
 </html>

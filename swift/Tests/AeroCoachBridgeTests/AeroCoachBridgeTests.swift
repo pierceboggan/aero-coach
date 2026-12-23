@@ -12,7 +12,7 @@ final class AeroCoachBridgeTests: XCTestCase {
         let bundleURL = repository.appendingPathComponent("dist/aerocoach-core.js")
         let bridge = try AeroCoachBridge(bundleURL: bundleURL)
 
-        for operation in [CoreOperation.analyzeFit, .generateCoachingCue, .simulateAero] {
+        for operation in [CoreOperation.generateCoachingCue, .simulateAero] {
             let response = try bridge.call(operation, request: CoreRequest(values: [1, 2.5]))
             XCTAssertEqual(response.status, .placeholder)
             XCTAssertEqual(response.values, [1, 2.5])
