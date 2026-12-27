@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { analyzeFit, generateCoachingCue, simulateAero } from "../src/index";
+import { analyzeFit, generateCoachingCue } from "../src/index";
 
 describe.each([
   ["fit", analyzeFit],
   ["coaching", generateCoachingCue],
-  ["aero", simulateAero],
 ] as const)("%s", (_name, operation) => {
   it("round-trips the placeholder request", () => {
     expect(JSON.parse(operation('{"values":[1,2.5]}'))).toEqual({
