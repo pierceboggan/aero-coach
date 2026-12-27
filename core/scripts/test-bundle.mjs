@@ -37,3 +37,21 @@ const aero = JSON.parse(
 );
 assert.ok(aero.powerW > 250 && aero.powerW < 350);
 assert.throws(() => context.AeroCoachCore.simulateAero('{"operation":"x"}'));
+
+const optimized = JSON.parse(
+  context.AeroCoachCore.simulateAero(
+    JSON.stringify({
+      operation: "optimizeSetup",
+      rider: { heightM: 1.78, massKg: 75 },
+      current: { torsoAngleDeg: 45, elbowWidthM: 0.4, saddleHeightCm: 74 },
+      constraints: {
+        saddleHeightCm: { min: 72, max: 76 },
+        reachCm: { min: 50, max: 70 },
+        barDropCm: { min: 4, max: 14 },
+        elbowWidthM: { min: 0.2, max: 0.4 },
+      },
+      powerW: 250,
+    }),
+  ),
+);
+assert.ok(optimized.deltaCda > 0 && optimized.ranked.length > 0);

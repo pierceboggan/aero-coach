@@ -173,7 +173,7 @@ public final class AeroCoachBridge {
         guard let outputData = output.data(using: .utf8) else {
             throw BridgeError.invalidResponse
         }
-        return try JSONDecoder().decode(CoreResponse.self, from: outputData)
+        return try JSONDecoder().decode(Response.self, from: outputData)
     }
 
     /// Calls an operation with a raw JSON request and returns the raw JSON response.
