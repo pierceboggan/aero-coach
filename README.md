@@ -9,7 +9,7 @@ not a working coaching or simulation system.
 
 - `core/`: portable TypeScript engine with a geometry module (skeleton model, joint angles,
   smoothing) and placeholder fit, coaching, and aero modules and a JSON-in/JSON-out API.
-- `web/`: a minimal Vite page calling the core.
+- `web/`: a Vite "virtual wind tunnel" page that runs the setup optimizer in the core.
 - `swift/`: a Swift package that loads the JavaScript bundle in JavaScriptCore
   and exposes Codable request and response types.
 

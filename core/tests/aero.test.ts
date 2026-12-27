@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   airDensity,
   estimateCdA,
+  optimizeSetup,
   powerForSpeed,
   speedForPower,
 } from "../src/aero";
@@ -111,4 +112,67 @@ describe("simulateAero JSON API", () => {
       expect(() => simulateAero(input)).toThrow();
     },
   );
+});
+
+describe("optimizeSetup", () => {
+  const request = {
+    rider: { heightM: 1.78, massKg: 75 },
+    current: { torsoAngleDeg: 45, elbowWidthM: 0.4, saddleHeightCm: 74 },
+    constraints: {
+      saddleHeightCm: { min: 72, max: 76 },
+      reachCm: { min: 50, max: 70 },
+      barDropCm: { min: 4, max: 14 },
+      elbowWidthM: { min: 0.2, max: 0.4 },
+      minTorsoAngleDeg: 20,
+      minHipAngleDeg: 45,
+    },
+    powerW: 250,
+  };
+
+  it("finds a faster, feasible, ranked setup deterministically", () => {
+    const a = optimizeSetup(request);
+    expect(optimizeSetup(request)).toEqual(a);
+    expect(a.deltaCda).toBeGreaterThan(0);
+    expect(a.wattsSaved).toBeGreaterThan(0);
+    expect(a.best.torsoAngleDeg).toBeGreaterThanOrEqual(20);
+    expect(a.best.hipAngleDeg).toBeGreaterThanOrEqual(45);
+    const scores = a.ranked.map((r) => r.scoreKph);
+    expect([...scores].sort((x, y) => y - x)).toEqual(scores);
+  });
+
+  it("tighter flexibility limits cannot improve the result", () => {
+    const loose = optimizeSetup(request);
+    const tight = optimizeSetup({
+      ...request,
+      constraints: { ...request.constraints, minTorsoAngleDeg: 35 },
+    });
+    expect(tight.best.scoreKph).toBeLessThanOrEqual(loose.best.scoreKph);
+    expect(tight.best.torsoAngleDeg).toBeGreaterThanOrEqual(35);
+  });
+
+  it("applies the UCI reach cap and reports infeasibility", () => {
+    const r = optimizeSetup({
+      ...request,
+      constraints: {
+        ...request.constraints,
+        reachCm: { min: 50, max: 90 },
+        uci: true,
+      },
+    });
+    expect(r.best.setup.reachCm).toBeLessThanOrEqual(75);
+    expect(() =>
+      optimizeSetup({
+        ...request,
+        constraints: { ...request.constraints, minHipAngleDeg: 170 },
+      }),
+    ).toThrow(/no feasible/);
+  });
+
+  it("is exposed through JSON simulateAero", () => {
+    const out = JSON.parse(
+      simulateAero(JSON.stringify({ operation: "optimizeSetup", ...request })),
+    );
+    expect(out.operation).toBe("optimizeSetup");
+    expect(out.best.cda).toBeGreaterThan(0);
+  });
 });
